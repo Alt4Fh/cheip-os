@@ -1,0 +1,25 @@
+{
+  "methods": {
+    "fastboot": {
+      "name": { "en": "Install to the internal memory (fastboot)" },
+      "summary": { "en": "Flashes the mainline kernel boot image and Cheip OS rootfs to userdata." },
+      "requirements": {
+        "en": [
+          "Unlocked bootloader",
+          "A USB data cable and fastboot on the computer"
+        ]
+      },
+      "steps": [
+        {
+          "title": { "en": "Enter fastboot mode" },
+          "body": { "en": "With the phone off, hold Volume Down + Power or run `reboot-mode bootloader`." }
+        },
+        {
+          "title": { "en": "Flash boot and rootfs" },
+          "body": { "en": "`pmbootstrap flasher flash_kernel` and `pmbootstrap flasher flash_rootfs`" }
+        }
+      ],
+      "revert": { "en": "Flash stock Realme UI / ColorOS or another postmarketOS image via fastboot or mtkclient." }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "name": "Realme U1",
+  "codename": "realme-rmx1831",
+  "arch": "aarch64",
+  "chip": "MediaTek Helio P70 (MT6771)",
+  "ram": "3 GB",
+  "pmos_device": "realme-rmx1831",
+  "status": "port",
+  "maintainer": "Alt4Fh",
+  "works": [
+    "display",
+    "touch",
+    "gpu",
+    "charging",
+    "battery",
+    "usb",
+    "storage",
+    "sensors",
+    "rotation",
+    "flashlight",
+    "power-key",
+    "volume-keys",
+    "wifi",
+    "bluetooth",
+    "audio",
+    "gps",
+    "camera",
+    "fm-radio"
+  ],
+  "missing": [
+    "modem",
+    "calls",
+    "suspend"
+  ],
+  "install": "fastboot",
+  "notes": "MediaTek Helio P70 (MT6771), 3 GB RAM (2.5 GiB usable), Mali-G72 MC3 (Panfrost), 1080x2340 IPS LCD (HX83112A incell panel + SPI touch). Mainline Linux 7.3-rc3 kernel from realme-rmx1831-postmarketos. Uses plain linuxkms-femtovg on Panfrost at 3x scale; cheip-firmware (Lumia-only) is disabled by cheip-device-realme-rmx1831."
+}
