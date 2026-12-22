@@ -250,6 +250,13 @@ def yt_direct(vid):
         sd = r.get("streamingData") or {}
         for f in sd.get("formats", []):
             if f.get("itag") == 18 and f.get("url"):
+                try:
+                    probe = urllib.request.Request(f["url"], headers={"User-Agent": ua, "Range": "bytes=0-0"})
+                    with urllib.request.urlopen(probe, timeout=5) as pr:
+                        pr.read(1)
+                except Exception as e:
+                    print("cheip-web: youtube", vid, ctx["clientName"], "probe", e, file=sys.stderr)
+                    break
                 print("cheip-web: youtube", vid, ctx["clientName"], "file in %.1f s" % (time.time() - t0), file=sys.stderr)
                 return title, f["url"]
         if sd.get("hlsManifestUrl"):
@@ -290,6 +297,7 @@ def yt_proxy_start():
                 return int(cr.rsplit("/", 1)[1]), mime
 
         def answer(self, body):
+            self.close_connection = True
             ent = YT_PROXY["urls"].get(self.path.rsplit("/", 1)[-1])
             if not ent:
                 self.send_error(404)
@@ -317,6 +325,7 @@ def yt_proxy_start():
             self.send_response(206 if m else 200)
             self.send_header("Content-Type", ent["type"])
             self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Connection", "close")
             self.send_header("Content-Length", str(end - start + 1))
             if m:
                 self.send_header("Content-Range", "bytes %d-%d/%d" % (start, end, size))
@@ -392,7 +401,10 @@ def yt_local(url, page=None):
     # googlevideo cut it off after 3 MB
     ua = YT_VR_UA if "c=ANDROID_VR" in url else YT_IOS_UA if "c=IOS" in url else UA
     ent = {"url": url, "ua": ua}
-    YT_PROXY["urls"] = {key: ent}
+    YT_PROXY["urls"][key] = ent
+    if len(YT_PROXY["urls"]) > 8:
+        for old_k in list(YT_PROXY["urls"].keys())[:-8]:
+            del YT_PROXY["urls"][old_k]
     if page and ("c=ANDROID_VR" in url or "c=IOS" in url):
         ent["alt_pending"] = True
         threading.Thread(target=yt_alt_find, args=(ent, page), daemon=True).start()

@@ -907,7 +907,17 @@ impl State {
         w.dirty = false;
         if self.gpu {
             let sent = self.compose_scene(id);
-            self.awaiting = Some((id, Instant::now(), sent));
+            if sent {
+                let t = self.start.elapsed().as_millis() as u32;
+                send_frames(w_surface(&self.wins, id).as_ref(), t);
+                for (p, pid) in &self.popups {
+                    if *pid == id {
+                        send_frames(Some(p.wl_surface()), t);
+                    }
+                }
+            } else {
+                self.awaiting = Some((id, Instant::now(), false));
+            }
             return;
         }
         let (ow, oh) = (self.size.0 * SCALE, self.size.1 * SCALE);
@@ -1337,7 +1347,7 @@ fn client_is_browser(c: &Client) -> bool {
     c.get_data::<ClientState>().map(|s| s.browser).unwrap_or(false)
 }
 
-/// The process at the other end of a Wayland connection is Cheip Web
+/// The process at the other end of a Wayland connection uses linux-dmabuf v4 (GPU zero-copy)
 fn peer_is_browser(stream: &std::os::unix::net::UnixStream) -> bool {
     use std::os::fd::AsRawFd;
     let mut cred = libc::ucred { pid: 0, uid: 0, gid: 0 };
@@ -1346,7 +1356,12 @@ fn peer_is_browser(stream: &std::os::unix::net::UnixStream) -> bool {
     if r != 0 || cred.pid <= 0 {
         return false;
     }
-    std::fs::read(format!("/proc/{}/cmdline", cred.pid)).map(|c| String::from_utf8_lossy(&c).contains("cheip-web")).unwrap_or(false)
+    std::fs::read(format!("/proc/{}/cmdline", cred.pid))
+        .map(|c| {
+            let s = String::from_utf8_lossy(&c);
+            s.contains("cheip-web") || s.contains("streamtube")
+        })
+        .unwrap_or(false)
 }
 
 /// linux-dmabuf for the apps. Mesa's EGL on Wayland finds the GPU through

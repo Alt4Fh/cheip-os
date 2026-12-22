@@ -36,6 +36,7 @@ pub const CURATED: &[Curated] = &[
     Curated { pkg: "komikku", name: "Komikku", summary: "Read manga and comics", category: "Books", desktop: "info.febvre.Komikku", about: "Reads manga, webtoons and comics from many online sources or from files, made for phones.", hidden: false },
     Curated { pkg: "solanum", name: "Solanum", summary: "Focus timer", category: "Tools", desktop: "org.gnome.Solanum", about: "Work in short focused sessions with breaks in between, the Pomodoro way.", hidden: false },
     Curated { pkg: "gnome-mines", name: "Mines", summary: "Clear the field, mind the mines", category: "Games", desktop: "org.gnome.Mines", about: "The puzzle of the hidden mines, in small, medium and large fields.", hidden: true },
+    Curated { pkg: "streamtube", name: "Stream Tube", summary: "Watch YouTube without ads", category: "Video", desktop: "streamtube", about: "Lightweight native YouTube client built with GPUI and libmpv.", hidden: false },
 ];
 
 pub fn shell_id(pkg: &str) -> String {

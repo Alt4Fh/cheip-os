@@ -371,9 +371,11 @@ case "${1:-}" in
 					mkdir -p $I $C
 					rc=0
 					for kind in system vendor; do
+						arch=waydroid_arm
+						[ "$(uname -m)" = aarch64 ] && arch=waydroid_arm64
 						case $kind in
-							system) J=https://ota.waydro.id/system/lineage/waydroid_arm/VANILLA.json ;;
-							vendor) J=https://ota.waydro.id/vendor/waydroid_arm/MAINLINE.json ;;
+							system) J="https://ota.waydro.id/system/lineage/$arch/VANILLA.json" ;;
+							vendor) J="https://ota.waydro.id/vendor/$arch/MAINLINE.json" ;;
 						esac
 						[ -s $I/$kind.img ] && [ -e $C/$kind.done ] && continue
 						set -- $(wget -qO- "$J" | python3 -c 'import json,sys; r=json.load(sys.stdin)["response"][-1]; print(r["url"], r["id"])' 2>/dev/null)

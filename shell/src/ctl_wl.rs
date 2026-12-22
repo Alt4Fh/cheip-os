@@ -578,10 +578,15 @@ fn on_event(ui: &AppWindow, ev: ToUi) {
                 send(ToWl::Gpu(false));
             }
             if visible && !same {
-                g.set_wl_layers(slint::ModelRc::new(slint::VecModel::from(out)));
+                if out.len() == 1 && out[0].x == 0.0 && out[0].y == 0.0 {
+                    g.set_wl_frame(out[0].img.clone());
+                    g.set_wl_scene(false);
+                } else {
+                    g.set_wl_layers(slint::ModelRc::new(slint::VecModel::from(out)));
+                    g.set_wl_scene(true);
+                }
             }
             if visible {
-                g.set_wl_scene(true);
                 g.set_wl_has_frame(true);
             }
             frame_taken(visible && !same);
@@ -1059,12 +1064,20 @@ fn own_home(app: &str) -> Vec<String> {
 fn denied_devices(cam: bool, mic: bool) -> Vec<String> {
     let mut out = Vec::new();
     let mut deny = |p: std::path::PathBuf| {
-        out.extend(["--dev-bind".to_string(), "/dev/null".to_string(), p.to_string_lossy().to_string()]);
+        if !p.is_dir() {
+            out.extend(["--dev-bind".to_string(), "/dev/null".to_string(), p.to_string_lossy().to_string()]);
+        }
     };
     if cam {
         for e in std::fs::read_dir("/dev").into_iter().flatten().flatten() {
             let n = e.file_name().to_string_lossy().to_string();
-            if n.starts_with("video") || n.starts_with("media") || n.starts_with("v4l-subdev") {
+            if n.starts_with("video") {
+                let vname = std::fs::read_to_string(format!("/sys/class/video4linux/{n}/name")).unwrap_or_default();
+                if vname.contains("vcodec") || vname.contains("mdp") || vname.contains("jpeg") {
+                    continue;
+                }
+                deny(e.path());
+            } else if n.starts_with("media") || n.starts_with("v4l-subdev") {
                 deny(e.path());
             }
         }
